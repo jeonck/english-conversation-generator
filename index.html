@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Conversation Generator</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">English Conversation Generator</h1>
+                <div class="header-actions">
+                    <button id="historyBtn" class="btn btn-secondary">History</button>
+                    <button id="settingsBtn" class="btn btn-secondary">Settings</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Conversation Type</h3>
+                    <ul id="conversationTypes" class="conversation-types">
+                        <li><button class="type-btn active" data-type="casual">Casual Chat</button></li>
+                        <li><button class="type-btn" data-type="business">Business</button></li>
+                        <li><button class="type-btn" data-type="travel">Travel</button></li>
+                        <li><button class="type-btn" data-type="restaurant">Restaurant</button></li>
+                        <li><button class="type-btn" data-type="shopping">Shopping</button></li>
+                        <li><button class="type-btn" data-type="interview">Job Interview</button></li>
+                        <li><button class="type-btn" data-type="phone">Phone Call</button></li>
+                        <li><button class="type-btn" data-type="medical">Medical</button></li>
+                    </ul>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Settings</h3>
+                    <div class="setting-item">
+                        <label for="difficultyLevel">Difficulty Level:</label>
+                        <select id="difficultyLevel" class="select-input">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate" selected>Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="conversationLength">Length:</label>
+                        <select id="conversationLength" class="select-input">
+                            <option value="short">Short (4-6 exchanges)</option>
+                            <option value="medium" selected>Medium (8-12 exchanges)</option>
+                            <option value="long">Long (15+ exchanges)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Quick Stats</h3>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-number" id="generatedCount">0</span>
+                            <span class="stat-label">Generated</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="savedCount">0</span>
+                            <span class="stat-label">Saved</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="content">
+                <!-- API Key Setup Section -->
+                <div id="apiKeySection" class="api-key-section">
+                    <div class="api-key-container">
+                        <h2>🔑 Setup Gemini API Key</h2>
+                        <p>To generate conversations, you need to provide your Gemini API key:</p>
+                        <div class="api-key-input-container">
+                            <input 
+                                type="password" 
+                                id="apiKeyInput" 
+                                placeholder="Enter your Gemini API key..." 
+                                class="api-key-input"
+                            >
+                            <button id="showApiKeyBtn" class="btn btn-icon">👁️</button>
+                        </div>
+                        <div class="api-key-actions">
+                            <button id="saveApiKeyBtn" class="btn btn-primary">Save API Key</button>
+                            <button id="testApiKeyBtn" class="btn btn-secondary">Test Connection</button>
+                        </div>
+                        <div class="api-key-help">
+                            <details>
+                                <summary>How to get your Gemini API key?</summary>
+                                <ol>
+                                    <li>Go to <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a></li>
+                                    <li>Sign in with your Google account</li>
+                                    <li>Click "Create API Key"</li>
+                                    <li>Copy the generated API key (starts with "AIza...")</li>
+                                    <li>Paste it in the field above</li>
+                                </ol>
+                                <p><small>⚠️ Your API key is stored locally in your browser and never sent to any third-party servers.</small></p>
+                            </details>
+                            
+                            <details style="margin-top: 10px;">
+                                <summary>Troubleshooting API Issues</summary>
+                                <ul>
+                                    <li><strong>CORS Error:</strong> Use a local HTTP server instead of opening the file directly. Try: <code>python -m http.server 8000</code></li>
+                                    <li><strong>403 Forbidden:</strong> Check your API key permissions and Google Cloud billing</li>
+                                    <li><strong>429 Rate Limited:</strong> You've exceeded the API quota. Wait or upgrade your plan</li>
+                                    <li><strong>400 Bad Request:</strong> API key format issue. Ensure it starts with "AIza" and is complete</li>
+                                    <li><strong>Network Error:</strong> Check your internet connection</li>
+                                </ul>
+                                <p><small>💡 Open browser DevTools (F12) → Console tab to see detailed error messages</small></p>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Input Section -->
+                <div id="mainInputSection" class="input-section hidden">
+                    <div class="api-status">
+                        <span id="apiStatus" class="api-status-indicator">🔗 API Connected</span>
+                        <button id="changeApiKeyBtn" class="btn btn-text">Change API Key</button>
+                    </div>
+                    <h2>Enter Your Topic or Keywords (Chunks)</h2>
+                    <div class="input-container">
+                        <textarea 
+                            id="chunkInput" 
+                            placeholder="Enter keywords, phrases, or topic chunks that you want to practice in conversation...
+                            
+Examples:
+- ordering food, payment, tip
+- job interview, experience, salary
+- weather, weekend plans, hobbies"
+                            class="chunk-input"
+                            rows="4"
+                        ></textarea>
+                        <button id="generateBtn" class="btn btn-primary btn-large">
+                            🗨️ Generate Conversation
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="outputSection" class="output-section hidden">
+                    <div class="output-header">
+                        <h3>Generated Conversation</h3>
+                        <div class="output-actions">
+                            <button id="copyBtn" class="btn btn-secondary">📋 Copy</button>
+                            <button id="saveBtn" class="btn btn-secondary">💾 Save</button>
+                            <button id="regenerateBtn" class="btn btn-outline">🔄 Regenerate</button>
+                        </div>
+                    </div>
+                    
+                    <div id="conversationOutput" class="conversation-output">
+                        <!-- Generated conversation will appear here -->
+                    </div>
+                </div>
+
+                <div id="noOutput" class="no-output">
+                    <div class="no-output-content">
+                        <h3>💡 How to use this app</h3>
+                        <ul>
+                            <li>Enter keywords or topic chunks in the textarea above</li>
+                            <li>Choose a conversation type from the sidebar</li>
+                            <li>Adjust difficulty level and length settings</li>
+                            <li>Click "Generate Conversation" to create realistic English dialogue</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="modal hidden">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Conversation History</h2>
+                <button id="closeHistoryModal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="historyContent" class="history-content">
+                    <!-- History items will be populated here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="clearHistoryBtn" class="btn btn-danger">Clear All History</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button id="closeSettingsModal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h4>Conversation Generation</h4>
+                    <div class="setting-item">
+                        <label for="includePhonetics">Include pronunciation guide:</label>
+                        <input type="checkbox" id="includePhonetics" class="checkbox-input">
+                    </div>
+                    <div class="setting-item">
+                        <label for="includeTranslation">Include Korean translation:</label>
+                        <input type="checkbox" id="includeTranslation" class="checkbox-input">
+                    </div>
+                    <div class="setting-item">
+                        <label for="autoSave">Auto-save conversations:</label>
+                        <input type="checkbox" id="autoSave" class="checkbox-input" checked>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h4>Display</h4>
+                    <div class="setting-item">
+                        <label for="fontSize">Font Size:</label>
+                        <select id="fontSize" class="select-input">
+                            <option value="small">Small</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="large">Large</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/utils.js"></script>
+    <script src="scripts/conversation-generator.js"></script>
+    <script src="scripts/app.js"></script>
+</body>
+</html>
